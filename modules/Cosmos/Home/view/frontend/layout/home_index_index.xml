@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<layout>
+    <referenceContainer name="content">
+        <block name="home.intro" template="Cosmos_Home::intro">
+            <arguments>
+                <argument name="site_name" type="config">general/site/name</argument>
+                <argument name="admin_url" type="url" route="admin.dashboard"/>
+            </arguments>
+        </block>
+    </referenceContainer>
+    <referenceContainer name="header.links">
+        <block name="header.admin_link" class="Cosmos\Framework\View\Element\Text">
+            <arguments>
+                <argument name="text" type="string"><![CDATA[<a href="/admin">Admin</a>]]></argument>
+            </arguments>
+        </block>
+    </referenceContainer>
+</layout>
