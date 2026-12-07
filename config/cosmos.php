@@ -25,4 +25,15 @@ return [
      * Public directory static files are deployed to (cosmos:static:deploy).
      */
     'static_path' => public_path('static'),
+    'static_url' => env('COSMOS_STATIC_URL', '/static'),
+
+    /*
+     * Template wrapping every page (<html>, <head>, <body>).
+     */
+    'root_template' => 'Cosmos_Theme::root',
+
+    /*
+     * Fallback settings used when the Config module is disabled (path => value).
+     */
+    'settings' => [],
 ];
