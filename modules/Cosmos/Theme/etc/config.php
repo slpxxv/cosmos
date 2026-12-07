@@ -2,8 +2,8 @@
 
 // Default values of settings declared by this module (path => value).
 return [
-    'design/theme/frontend' => null,
-    'design/theme/admin' => null,
+    'design/theme/frontend' => 'Cosmos/orbit',
+    'design/theme/admin' => 'Cosmos/backend',
     'design/head/default_title' => 'Cosmos',
     'design/head/title_prefix' => '',
     'design/head/title_suffix' => '',
