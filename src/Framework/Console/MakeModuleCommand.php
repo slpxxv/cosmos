@@ -51,7 +51,7 @@ final class MakeModuleCommand extends Command
             'Application/Service',
             'Infrastructure/Persistence', 'Infrastructure/Database/Migrations',
             'UI/Http/Controllers', 'UI/Block',
-            'etc', 'routes', 'Tests',
+            'etc', 'routes', 'Tests', 'view/frontend/layout', 'view/frontend/templates', 'view/admin/layout', 'view/admin/templates',
         ] as $dir) {
             $files->makeDirectory("{$path}/{$dir}", 0755, true);
             $files->put("{$path}/{$dir}/.gitkeep", '');
@@ -75,8 +75,65 @@ final class MakeModuleCommand extends Command
 
         PHP);
 
+        $this->scaffoldFrontendPage($files, $path, $name, $namespace, $module);
+
         $this->info("Module {$name} created in {$path}");
 
         return self::SUCCESS;
+    }
+
+    private function scaffoldFrontendPage(Filesystem $files, string $path, string $name, string $namespace, string $module): void
+    {
+        $handle = strtolower($module);
+
+        $files->put("{$path}/routes/web.php", <<<PHP
+        <?php
+
+        use {$namespace}\\UI\\Http\\Controllers\\IndexController;
+        use Illuminate\\Support\\Facades\\Route;
+
+        Route::get('/{$handle}', IndexController::class)->name('{$handle}.index');
+
+        PHP);
+
+        $files->put("{$path}/UI/Http/Controllers/IndexController.php", <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        namespace {$namespace}\\UI\\Http\\Controllers;
+
+        use Cosmos\\Framework\\View\\Result\\Page;
+
+        final class IndexController
+        {
+            public function __invoke(): Page
+            {
+                return Page::make('{$handle}_index_index')->title('{$module}');
+            }
+        }
+
+        PHP);
+
+        $files->put("{$path}/view/frontend/layout/{$handle}_index_index.xml", <<<XML
+        <?xml version="1.0"?>
+        <layout layout="1column">
+            <referenceContainer name="content">
+                <block name="{$handle}.index" template="{$name}::index">
+                    <arguments>
+                        <argument name="heading" type="string">{$module}</argument>
+                    </arguments>
+                </block>
+            </referenceContainer>
+        </layout>
+
+        XML);
+
+        $files->put("{$path}/view/frontend/templates/index.blade.php", <<<'BLADE'
+        <section>
+            <h1>{{ $heading }}</h1>
+        </section>
+
+        BLADE);
     }
 }

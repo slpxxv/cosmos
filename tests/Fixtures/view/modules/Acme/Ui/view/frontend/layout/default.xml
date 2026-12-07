@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<layout layout="simple">
+    <head><title>Default title</title><css src="Acme_Ui::css/site.css"/></head>
+    <referenceContainer name="header">
+        <block name="logo" template="Acme_Ui::logo"/>
+    </referenceContainer>
+</layout>

@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cosmos\Framework\View;
+
+use Cosmos\Framework\Module\ModuleDefinition;
+use Cosmos\Framework\Module\ModuleRegistry;
+use Cosmos\Framework\View\Exception\FileNotFound;
+use Cosmos\Framework\View\Exception\ViewException;
+
+/**
+ * Resolves view files through the fallback chain:
+ *
+ *   themes/<area>/<Vendor>/<theme>/<Vendor_Module>/<type>/<file>   (active theme)
+ *   ... same for every parent theme ...
+ *   modules/<Vendor>/<Module>/view/<area>/<type>/<file>
+ *   modules/<Vendor>/<Module>/view/base/<type>/<file>
+ *
+ * Ids without a module ("css/print.css") are looked up in themes/.../<type>/<file> only.
+ */
+final class FileResolver
+{
+    public const string TEMPLATE_EXTENSION = '.blade.php';
+
+    /** @var array<string, string> */
+    private array $resolved = [];
+
+    public function __construct(
+        private readonly ModuleRegistry $modules,
+        private readonly DesignContext $design,
+    ) {}
+
+    /** "Vendor_Module::path/to/file" → absolute path to path/to/file.blade.php */
+    public function template(string $id): string
+    {
+        $file = str_ends_with($id, self::TEMPLATE_EXTENSION) ? $id : $id.self::TEMPLATE_EXTENSION;
+
+        return $this->resolve('templates', $file, 'Template');
+    }
+
+    /** "Vendor_Module::css/admin.css" → absolute path of the static file */
+    public function staticFile(string $id): string
+    {
+        return $this->resolve('web', $id, 'Static file');
+    }
+
+    public function findStaticFile(string $id): ?string
+    {
+        return $this->firstExisting($this->candidates('web', $id));
+    }
+
+    /**
+     * Every layout file for a handle: modules in load order, then themes from the
+     * top-most parent down to the active theme, so later files win.
+     *
+     * @return list<string>
+     */
+    public function layoutFiles(string $handle, string $type = 'layout'): array
+    {
+        $area = $this->design->area()->value;
+        $files = [];
+
+        foreach ($this->modules->enabled() as $module) {
+            foreach ([Area::BASE, $area] as $dir) {
+                $files[] = $module->path("view/{$dir}/{$type}/{$handle}.xml");
+            }
+        }
+
+        foreach (array_reverse($this->design->themeChain()) as $theme) {
+            $files[] = $theme->path("{$type}/{$handle}.xml");
+            foreach ($this->modules->enabled() as $module) {
+                $files[] = $theme->path("{$module->name}/{$type}/{$handle}.xml");
+            }
+        }
+
+        return array_values(array_filter($files, is_file(...)));
+    }
+
+    /** @return list<string> */
+    public function candidates(string $type, string $id): array
+    {
+        [$module, $file] = $this->split($id);
+        $area = $this->design->area()->value;
+        $paths = [];
+
+        foreach ($this->design->themeChain() as $theme) {
+            $paths[] = $module === null
+                ? $theme->path("{$type}/{$file}")
+                : $theme->path("{$module->name}/{$type}/{$file}");
+        }
+
+        if ($module !== null) {
+            $paths[] = $module->path("view/{$area}/{$type}/{$file}");
+            $paths[] = $module->path('view/'.Area::BASE."/{$type}/{$file}");
+        }
+
+        return $paths;
+    }
+
+    private function resolve(string $type, string $id, string $kind): string
+    {
+        $key = $this->design->area()->value.'|'.($this->design->theme()?->code).'|'.$type.'|'.$id;
+        if (isset($this->resolved[$key])) {
+            return $this->resolved[$key];
+        }
+
+        $candidates = $this->candidates($type, $id);
+
+        return $this->resolved[$key] = $this->firstExisting($candidates)
+            ?? throw FileNotFound::for($kind, $id, $candidates);
+    }
+
+    /** @param list<string> $paths */
+    private function firstExisting(array $paths): ?string
+    {
+        foreach ($paths as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array{0: ?ModuleDefinition, 1: string} */
+    private function split(string $id): array
+    {
+        if (str_contains($id, '..')) {
+            throw new ViewException(sprintf('Invalid view file id "%s".', $id));
+        }
+
+        if (! str_contains($id, '::')) {
+            return [null, ltrim($id, '/')];
+        }
+
+        [$moduleName, $file] = explode('::', $id, 2);
+        if (! $this->modules->isEnabled($moduleName)) {
+            throw new ViewException(sprintf('View file "%s" refers to unknown or disabled module.', $id));
+        }
+
+        return [$this->modules->get($moduleName), ltrim($file, '/')];
+    }
+}
