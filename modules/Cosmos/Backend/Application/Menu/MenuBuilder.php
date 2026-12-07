@@ -123,4 +123,32 @@ final class MenuBuilder
 
         return false;
     }
+
+    /**
+     * Items from the top level down to the active one.
+     *
+     * @return list<MenuItem>
+     */
+    public function trail(?string $activeId): array
+    {
+        if ($activeId === null) {
+            return [];
+        }
+
+        $find = function (array $items, array $path) use (&$find, $activeId): ?array {
+            foreach ($items as $item) {
+                if ($item->id === $activeId) {
+                    return [...$path, $item];
+                }
+                $found = $find($item->children, [...$path, $item]);
+                if ($found !== null) {
+                    return $found;
+                }
+            }
+
+            return null;
+        };
+
+        return $find($this->tree(), []) ?? [];
+    }
 }

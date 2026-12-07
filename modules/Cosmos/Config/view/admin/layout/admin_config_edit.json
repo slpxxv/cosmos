@@ -1,5 +1,4 @@
 {
-    "layout": "admin-2columns-left",
     "head": {"css": ["Cosmos_Config::css/settings.css"]},
     "into": {
         "page.actions": [
@@ -9,19 +8,11 @@
                 "args": {"label": {"$t": "Save settings"}, "variant": "primary", "form": "config-form"}
             }
         ],
-        "sidebar": [
-            {
-                "block": "config.tabs",
-                "class": "Cosmos\\Config\\UI\\Block\\Tabs",
-                "template": "Cosmos_Config::tabs"
-            }
+        "content.top": [
+            {"block": "config.tabs", "class": "Cosmos\\Config\\UI\\Block\\Tabs", "template": "Cosmos_Config::tabs"}
         ],
         "content": [
-            {
-                "block": "config.form",
-                "class": "Cosmos\\Config\\UI\\Block\\Form",
-                "template": "Cosmos_Config::form"
-            }
+            {"block": "config.form", "class": "Cosmos\\Config\\UI\\Block\\Form", "template": "Cosmos_Config::form"}
         ]
     }
 }

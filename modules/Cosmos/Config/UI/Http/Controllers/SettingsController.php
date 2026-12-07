@@ -30,8 +30,8 @@ final readonly class SettingsController
         $current = $section === null ? $structure->firstSection() : $this->section($structure, $section);
         abort_if($current === null, 404);
 
-        return AdminPage::make('admin_config_edit', __('Settings'), 'Cosmos_Config::config')
-            ->with(['structure' => $structure, 'section' => $current]);
+        return AdminPage::make('admin_config_edit', $current->label, 'Cosmos_Config::config')
+            ->with(['structure' => $structure, 'section' => $current, 'subtitle' => __('Values marked "Default" come from the modules and change with them.')]);
     }
 
     public function save(Request $request, string $section, SaveSettings $save, Messages $messages): RedirectResponse

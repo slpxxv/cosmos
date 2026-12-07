@@ -1,5 +1,5 @@
 @php($role = $block->pageData('role'))
-<form id="role-form" method="post" action="{{ $role ? route('admin.roles.update', $role) : route('admin.roles.store') }}" novalidate>
+<form id="role-form" method="post" action="{{ $role ? route('admin.roles.update', $role) : route('admin.roles.store') }}" novalidate data-unsaved-guard>
     @csrf
     @if ($role) @method('PUT') @endif
 

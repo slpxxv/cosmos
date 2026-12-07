@@ -235,7 +235,7 @@ return ['Cosmos_Backend::system' => ['children' => [
     'Acme_Blog::posts' => ['label' => 'Posts', 'sort' => 10],
 ]]];
 
-// etc/menu.php – poziom 1: pasek boczny, poziom 2 bez trasy: nagłówek grupy w panelu, poziom 3: link
+// etc/menu.php – poziom 1: pozycja w nawigacji, poziom 2 bez trasy: nagłówek grupy w rozwijanej sekcji, poziom 3: link
 return [
     'Acme_Blog::blog'  => ['title' => 'Blog', 'icon' => 'content', 'sort' => 50, 'acl' => null],
     'Acme_Blog::posts' => ['title' => 'Posts', 'parent' => 'Acme_Blog::blog', 'route' => 'admin.blog.posts.index'],
@@ -271,7 +271,9 @@ final class PostsGrid extends GridDefinition
 }]}
 ```
 
-Przyciski akcji strony: blok `Cosmos\Backend\UI\Block\Widget\Button` w kontenerze `page.actions` (argumenty: `label`, `variant`, `route`/`url`, `form`, `method`, `confirm`). Komunikaty po przekierowaniu: `Cosmos\Backend\Application\Service\Messages`.
+Każdy link z menu trafia też do palety poleceń (⌘K / Ctrl+K). Formularz z atrybutem `data-unsaved-guard` pokazuje pasek „Unsaved changes” i ostrzega przed opuszczeniem strony.
+
+Przyciski akcji strony: blok `Cosmos\Backend\UI\Block\Widget\Button` w kontenerze `page.actions`; podtytuł strony: `Page::with('subtitle', ...)` (argumenty: `label`, `variant`, `route`/`url`, `form`, `method`, `confirm`). Komunikaty po przekierowaniu: `Cosmos\Backend\Application\Service\Messages`.
 
 ## Cache
 

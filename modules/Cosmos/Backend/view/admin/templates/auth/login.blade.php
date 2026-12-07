@@ -1,10 +1,11 @@
 <div class="login">
     <div class="login__brand">
-        <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true">
-            <circle cx="16" cy="16" r="5.5" fill="currentColor"/>
-            <ellipse cx="16" cy="16" rx="14" ry="6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-28 16 16)"/>
-            <circle cx="27.3" cy="9.6" r="1.9" fill="var(--accent)"/>
-        </svg>
+        <span class="workspace__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="18" height="18">
+                <circle cx="16" cy="16" r="6" fill="currentColor"/>
+                <ellipse cx="16" cy="16" rx="14" ry="5.5" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/>
+            </svg>
+        </span>
         <div>
             <span class="login__site">{{ $site_name }}</span>
             <span class="login__area">{{ __('Administration') }}</span>
@@ -32,5 +33,5 @@
             <button type="submit" class="btn btn--primary">{{ __('Sign in') }}</button>
         </div>
     </form>
-    <p class="login__foot">cosmos · {{ app()->environment() }}</p>
+    <p class="login__foot">{{ app()->environment() }}</p>
 </div>

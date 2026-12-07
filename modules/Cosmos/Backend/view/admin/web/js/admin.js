@@ -1,57 +1,18 @@
-/* Cosmos admin behaviour. No dependencies; every feature is opt-in via data-* attributes. */
+/* Cosmos admin behaviour. No dependencies; features are opt-in through data-* attributes. */
 (() => {
     'use strict';
 
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const changed = () => document.dispatchEvent(new Event('cosmos:sync'));
 
-    /* Sidebar flyouts: [data-flyout="id"] toggles #id; Esc, backdrop or [data-flyout-close] closes. */
-    let backdrop = null;
-    const closeFlyouts = () => {
-        $$('[data-flyout]').forEach((button) => {
-            button.setAttribute('aria-expanded', 'false');
-            const panel = document.getElementById(button.dataset.flyout);
-            if (panel) panel.hidden = true;
-        });
-        backdrop?.remove();
-        backdrop = null;
-    };
-    $$('[data-flyout]').forEach((button) => {
-        button.addEventListener('click', () => {
-            const open = button.getAttribute('aria-expanded') === 'true';
-            closeFlyouts();
-            if (open) return;
-            button.setAttribute('aria-expanded', 'true');
-            document.getElementById(button.dataset.flyout).hidden = false;
-            backdrop = Object.assign(document.createElement('div'), { className: 'nav-backdrop' });
-            backdrop.addEventListener('click', closeFlyouts);
-            document.body.append(backdrop);
-        });
-    });
-    $$('[data-flyout-close]').forEach((el) => el.addEventListener('click', closeFlyouts));
-
-    /* Dropdowns: [data-dropdown] > [data-dropdown-toggle] + [data-dropdown-panel]. */
-    const closeDropdowns = (except) => $$('[data-dropdown]').forEach((dropdown) => {
-        if (dropdown === except) return;
-        $('[data-dropdown-panel]', dropdown).hidden = true;
-        $('[data-dropdown-toggle]', dropdown).setAttribute('aria-expanded', 'false');
-    });
-    $$('[data-dropdown]').forEach((dropdown) => {
-        const toggle = $('[data-dropdown-toggle]', dropdown);
-        const panel = $('[data-dropdown-panel]', dropdown);
-        toggle.addEventListener('click', (event) => {
-            event.stopPropagation();
-            closeDropdowns(dropdown);
-            panel.hidden = !panel.hidden;
-            toggle.setAttribute('aria-expanded', String(!panel.hidden));
-        });
-    });
-    document.addEventListener('click', (event) => {
-        if (!event.target.closest('[data-dropdown]')) closeDropdowns();
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') { closeFlyouts(); closeDropdowns(); }
-    });
+    /* Topbar gets a border once the page scrolls. */
+    const topbar = $('.topbar');
+    if (topbar) {
+        const onScroll = () => topbar.classList.toggle('is-scrolled', window.scrollY > 4);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
 
     /* Dismissable messages. */
     document.addEventListener('click', (event) => {
@@ -59,7 +20,7 @@
         if (button) button.parentElement.remove();
     });
 
-    /* Confirmation: any link/button/form submitter with data-confirm="Text". */
+    /* Confirmation: any link/button with data-confirm="Text". */
     const dialog = $('#confirm-dialog');
     let confirmed = null;
     document.addEventListener('click', (event) => {
@@ -75,12 +36,55 @@
         }, { once: true });
     });
 
-    /* Sticky title bar gets a solid background once the page scrolls. */
-    const bar = $('#page-title-bar');
-    if (bar) {
-        const sentinel = document.createElement('div');
-        bar.before(sentinel);
-        new IntersectionObserver(([entry]) => bar.classList.toggle('is-stuck', !entry.isIntersecting)).observe(sentinel);
+    /* Command palette: lists every [data-palette] link; ⌘K / Ctrl+K or [data-palette-open] opens it. */
+    const palette = $('#palette');
+    if (palette) {
+        const input = $('[data-palette-input]', palette);
+        const list = $('[data-palette-list]', palette);
+        const empty = $('[data-palette-empty]', palette);
+        const entries = $$('[data-palette]').map((link) => ({
+            label: link.textContent.trim(),
+            context: link.dataset.palette,
+            href: link.href,
+        }));
+        let selected = 0;
+
+        const render = () => {
+            const query = input.value.trim().toLowerCase();
+            const matches = entries.filter((e) => `${e.context} ${e.label}`.toLowerCase().includes(query));
+            selected = Math.min(selected, Math.max(matches.length - 1, 0));
+            list.replaceChildren(...matches.map((entry, index) => {
+                const li = document.createElement('li');
+                const a = Object.assign(document.createElement('a'), { href: entry.href, textContent: entry.label });
+                a.setAttribute('role', 'option');
+                a.setAttribute('aria-selected', String(index === selected));
+                if (entry.context) a.append(Object.assign(document.createElement('small'), { textContent: entry.context }));
+                li.append(a);
+                return li;
+            }));
+            empty.hidden = matches.length > 0;
+        };
+        const open = () => { input.value = ''; selected = 0; render(); palette.showModal(); input.focus(); };
+
+        $$('[data-palette-open]').forEach((button) => button.addEventListener('click', open));
+        document.addEventListener('keydown', (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                palette.open ? palette.close() : open();
+            }
+        });
+        input.addEventListener('input', () => { selected = 0; render(); });
+        input.addEventListener('keydown', (event) => {
+            const options = $$('a', list);
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % Math.max(options.length, 1);
+                options.forEach((a, i) => a.setAttribute('aria-selected', String(i === selected)));
+                options[selected]?.scrollIntoView({ block: 'nearest' });
+            }
+            if (event.key === 'Enter' && options[selected]) window.location = options[selected].href;
+        });
+        palette.addEventListener('click', (event) => { if (event.target === palette) palette.close(); });
     }
 
     /* Collapsible sections remember their state: [data-collapsible="key"] with a [data-collapsible-toggle]. */
@@ -97,53 +101,69 @@
         });
     });
 
-    /* "Use default" checkboxes: [data-inherit="field-id"] disables the field while checked. */
-    $$('[data-inherit]').forEach((checkbox) => {
-        const sync = () => $$(`[data-inherit-target="${checkbox.dataset.inherit}"]`).forEach((input) => { input.disabled = checkbox.checked; });
-        checkbox.addEventListener('change', sync);
-        sync();
+    /* "Use default": [data-inherit="field-id"] disables [data-inherit-target="field-id"] while checked. */
+    const syncInherit = () => $$('[data-inherit]').forEach((checkbox) => {
+        $$(`[data-inherit-target="${checkbox.dataset.inherit}"]`).forEach((input) => { input.disabled = checkbox.checked; });
     });
 
     /* Dependent fields: [data-depends='{"field-id": ["1"]}'] is shown only when every listed field has one of the values. */
-    const dependents = $$('[data-depends]');
     const valueOf = (id) => {
         const input = document.getElementById(id);
         if (!input) return null;
-        if (input.type === 'checkbox') return input.checked ? '1' : '0';
-        return input.value;
+        return input.type === 'checkbox' ? (input.checked ? '1' : '0') : input.value;
     };
-    const evaluate = () => dependents.forEach((row) => {
+    const syncDepends = () => $$('[data-depends]').forEach((row) => {
         const rules = JSON.parse(row.dataset.depends);
         row.hidden = !Object.entries(rules).every(([id, values]) => [].concat(values).map(String).includes(valueOf(id)));
     });
-    if (dependents.length) { document.addEventListener('change', evaluate); evaluate(); }
-})();
 
-/* Grid rows with data-href open on click; selects with data-autosubmit submit their form. */
-document.addEventListener('click', (event) => {
-    const row = event.target.closest('tr[data-href]');
-    if (row && !event.target.closest('a, button, input, select, label')) window.location = row.dataset.href;
-});
-document.addEventListener('change', (event) => {
-    if (event.target.matches('[data-autosubmit]')) event.target.form?.requestSubmit();
-});
+    document.addEventListener('change', changed);
+    document.addEventListener('cosmos:sync', () => { syncInherit(); syncDepends(); });
+    changed();
 
-/* Checkbox trees: checking a node checks its descendants; checking a child checks its ancestors. */
-document.querySelectorAll('[data-tree]').forEach((tree) => {
-    tree.addEventListener('change', (event) => {
-        const box = event.target;
-        if (box.type !== 'checkbox') return;
-        box.closest('li').querySelectorAll('ul input[type=checkbox]').forEach((child) => { child.checked = box.checked; });
-        if (box.checked) {
-            let li = box.closest('li').parentElement.closest('li');
-            while (li) { li.querySelector(':scope > label input').checked = true; li = li.parentElement.closest('li'); }
-        }
+    /* Unsaved changes: forms with data-unsaved-guard show a save bar and warn before leaving. */
+    const bar = $('[data-unsaved-bar]');
+    $$('form[data-unsaved-guard]').forEach((form) => {
+        const snapshot = () => new URLSearchParams(new FormData(form)).toString();
+        let initial = snapshot();
+        let submitting = false;
+        const dirty = () => !submitting && snapshot() !== initial;
+        const update = () => { if (bar) bar.hidden = !dirty(); };
+
+        form.addEventListener('input', update);
+        form.addEventListener('change', () => setTimeout(update));
+        form.addEventListener('submit', () => { submitting = true; update(); });
+        $('[data-unsaved-save]', bar)?.addEventListener('click', () => form.requestSubmit());
+        $('[data-unsaved-discard]', bar)?.addEventListener('click', () => { form.reset(); changed(); initial = snapshot(); update(); });
+        window.addEventListener('beforeunload', (event) => { if (dirty()) event.preventDefault(); });
     });
-});
 
-/* [data-check-all="name"] toggles every checkbox with that name in the same form. */
-document.addEventListener('change', (event) => {
-    const master = event.target.closest('[data-check-all]');
-    if (!master) return;
-    master.form.querySelectorAll(`input[type=checkbox][name="${master.dataset.checkAll}"]`).forEach((box) => { box.checked = master.checked; });
-});
+    /* Grid rows with data-href open on click; selects with data-autosubmit submit their form. */
+    document.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-href]');
+        if (row && !event.target.closest('a, button, input, select, label')) window.location = row.dataset.href;
+    });
+    document.addEventListener('change', (event) => {
+        if (event.target.matches('[data-autosubmit]')) event.target.form?.requestSubmit();
+    });
+
+    /* [data-check-all="name"] toggles every checkbox with that name in the same form. */
+    document.addEventListener('change', (event) => {
+        const master = event.target.closest('[data-check-all]');
+        if (!master) return;
+        master.form.querySelectorAll(`input[type=checkbox][name="${master.dataset.checkAll}"]`).forEach((box) => { box.checked = master.checked; });
+    });
+
+    /* Checkbox trees: checking a node checks its descendants; checking a child checks its ancestors. */
+    $$('[data-tree]').forEach((tree) => {
+        tree.addEventListener('change', (event) => {
+            const box = event.target;
+            if (box.type !== 'checkbox') return;
+            $$('ul input[type=checkbox]', box.closest('li')).forEach((child) => { child.checked = box.checked; });
+            if (box.checked) {
+                let li = box.closest('li').parentElement.closest('li');
+                while (li) { $(':scope > label input', li).checked = true; li = li.parentElement.closest('li'); }
+            }
+        });
+    });
+})();

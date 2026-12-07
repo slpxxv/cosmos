@@ -1,5 +1,5 @@
 @php($user = $block->pageData('user'))
-<form id="user-form" method="post" action="{{ $user ? route('admin.users.update', $user) : route('admin.users.store') }}" novalidate>
+<form id="user-form" method="post" action="{{ $user ? route('admin.users.update', $user) : route('admin.users.store') }}" novalidate data-unsaved-guard>
     @csrf
     @if ($user) @method('PUT') @endif
 

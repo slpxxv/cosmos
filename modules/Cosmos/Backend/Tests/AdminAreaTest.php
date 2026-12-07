@@ -58,7 +58,7 @@ final class AdminAreaTest extends TestCase
         $this->actingAs($this->admin(), 'admin')
             ->get('/admin/dashboard')
             ->assertOk()
-            ->assertSee('<h1 class="page-title">Dashboard</h1>', false)
+            ->assertSee('<h1 class="heading__title">Dashboard</h1>', false)
             ->assertSee('Cosmos_Backend/css/admin.css', false)
             ->assertSee('AL', false);
     }
