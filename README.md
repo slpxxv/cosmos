@@ -1,6 +1,6 @@
 # Cosmos
 
-Modułowa baza aplikacji na Laravelu 13 (PHP 8.4): moduły w stylu DDD, ustawienia systemowe, motywy z dziedziczeniem i layouty XML.
+Modułowa baza aplikacji na Laravelu 13 (PHP 8.4): moduły w stylu DDD, ustawienia systemowe, motywy z dziedziczeniem i layouty JSON.
 
 ## Start
 
@@ -106,42 +106,60 @@ return Page::make('blog_post_view')->title($post->title)->with('post', $post);
 // w panelu: AdminPage::make('blog_post_index', __('Posts'), 'Acme_Blog::posts')  // trzeci argument = aktywne menu
 ```
 
-Ładowane są uchwyty `default` + podane. Dla każdego zbierane są pliki `<handle>.xml` w kolejności: moduły (`view/base`, potem `view/<area>`), następnie motywy od najstarszego przodka do aktywnego. Wszystko jest scalane, więc moduł lub motyw może dodawać, zmieniać, przenosić i usuwać elementy innych modułów.
+Ładowane są uchwyty `default` + podane. Dla każdego zbierane są pliki `<handle>.json` w kolejności: moduły (`view/base`, potem `view/<area>`), następnie motywy od najstarszego przodka do aktywnego. Pliki są nakładane po kolei, więc moduł lub motyw może dodawać, zmieniać, przenosić i usuwać elementy innych modułów.
 
-```xml
-<?xml version="1.0"?>
-<layout layout="1column">                          <!-- page layout: empty | 1column | 2columns-left | admin-* -->
-    <update handle="blog_common"/>                  <!-- dołącza inny uchwyt -->
-    <head>
-        <title>Blog</title>
-        <css src="Acme_Blog::css/blog.css"/>        <!-- view/<area>/web/css/blog.css -->
-        <script src="Acme_Blog::js/blog.js" defer="defer"/>
-    </head>
-    <body><attribute name="class" value="blog"/></body>
-
-    <referenceContainer name="content">
-        <block name="blog.post" class="Acme\Blog\UI\Block\Post" template="Acme_Blog::post/view" ifconfig="blog/general/enabled">
-            <arguments>
-                <argument name="title" type="string" translate="true">Post</argument>
-                <argument name="limit" type="number">5</argument>
-                <argument name="view_model" type="object">Acme\Blog\UI\ViewModel\PostView</argument>
-                <argument name="back_url" type="url" route="blog.index"/>
-                <argument name="site" type="config">general/site/name</argument>
-            </arguments>
-            <block name="blog.post.meta" as="meta" template="Acme_Blog::post/meta"/>
-        </block>
-        <container name="blog.sidebar" htmlTag="aside" htmlClass="sidebar" after="blog.post"/>
-    </referenceContainer>
-
-    <referenceBlock name="blog.post"><arguments><argument name="limit" type="number">10</argument></arguments></referenceBlock>
-    <referenceBlock name="copyright" remove="true"/>
-    <move element="blog.sidebar" destination="sidebar" before="-"/>
-</layout>
+```json
+{
+    "layout": "1column",
+    "update": ["blog_common"],
+    "head": {
+        "title": "Blog",
+        "css": ["Acme_Blog::css/blog.css"],
+        "scripts": [{"src": "Acme_Blog::js/blog.js", "defer": true}]
+    },
+    "body": {"class": "blog"},
+    "into": {
+        "content": [
+            {
+                "block": "blog.post",
+                "class": "Acme\\Blog\\UI\\Block\\Post",
+                "template": "Acme_Blog::post/view",
+                "ifconfig": "blog/general/enabled",
+                "args": {
+                    "title": {"$t": "Post"},
+                    "limit": 5,
+                    "view_model": {"$object": "Acme\\Blog\\UI\\ViewModel\\PostView"},
+                    "back_url": {"$url": "blog.index"},
+                    "site": {"$config": "general/site/name"}
+                },
+                "children": [
+                    {"block": "blog.post.meta", "as": "meta", "template": "Acme_Blog::post/meta"}
+                ]
+            },
+            {"container": "blog.aside", "html": {"tag": "aside", "class": "aside"}, "after": "blog.post"}
+        ]
+    },
+    "set": {"blog.post": {"args": {"limit": 10}}},
+    "move": [{"element": "blog.aside", "to": "sidebar", "before": "-"}],
+    "remove": ["copyright"]
+}
 ```
 
-- **Kontenery** grupują elementy (opcjonalnie `htmlTag`, `htmlClass`, `htmlId`); puste nie renderują się.
-- **Bloki**: klasa dziedzicząca po `Cosmos\Framework\View\Element\AbstractBlock`; domyślnie `Template`. Atrybuty `acl="…"` i `ifconfig="…"` warunkują wyświetlenie.
-- **Kolejność**: `before`/`after` = nazwa sąsiada lub `-` (pierwszy/ostatni).
+| Klucz | Znaczenie |
+|---|---|
+| `layout` | page layout z `page_layout/<nazwa>.json` (`empty`, `1column`, `2columns-left`, `admin-*`); wygrywa ostatni |
+| `update` | uchwyty ładowane przed tym plikiem |
+| `head`, `body` | tytuł, CSS, skrypty, meta, `remove` zasobów; klasy `<body>` |
+| `structure` | elementy główne (używane w page layoutach) |
+| `into` | dodaje elementy do istniejącego kontenera/bloku |
+| `set` | zmienia istniejący element: `template`, `class`, `args` (scalane), `html`, `before`, `after`, `display` |
+| `move`, `remove` | wykonywane na końcu, po wszystkich plikach |
+
+- **Kontener** `{"container": "nazwa", "html": {"tag", "class", "id"}, "children": [...]}` – pusty się nie renderuje (chyba że `renderEmpty`).
+- **Blok** `{"block": "nazwa", "class", "template", "args", "children"}` – klasa dziedziczy po `AbstractBlock`, domyślnie `Template`. `acl` i `ifconfig` warunkują wyświetlenie.
+- **Argumenty** to zwykłe wartości JSON; obiekty `{"$t"}`, `{"$object"}`, `{"$config"}`, `{"$url", "params"}` są rozwiązywane w trakcie renderowania.
+- **Kolejność**: `before`/`after` = nazwa sąsiada albo `-` (pierwszy/ostatni).
+- **Walidacja**: nieznany klucz = wyjątek z nazwą pliku. Schemat dla edytora: `src/Framework/View/Layout/layout.schema.json` (w VS Code podpięty przez `.vscode/settings.json`).
 - **Szablon** (Blade) dostaje `$block` i każdy argument jako zmienną. `@child('meta')` renderuje dziecko po aliasie, `@child('')` wszystkie; `$block->pageData('post')` – dane z `Page::with()`.
 - **Zmiana layoutu w kontrolerze**: `->tap(fn (Layout $l) => $l->getBlock('x')?->setData(...))`.
 
@@ -150,9 +168,9 @@ return Page::make('blog_post_view')->title($post->title)->with('post', $post);
 ```
 themes/frontend/Cosmos/orbit/
 ├── theme.json                       {"title": "Orbit", "parent": "Cosmos/blank"}
-├── web/css/orbit.css                pliki motywu:  <css src="css/orbit.css"/>
+├── web/css/orbit.css                pliki motywu:  "css": ["css/orbit.css"]
 └── Cosmos_Theme/                    nadpisania dla modułu
-    ├── layout/default.xml           rozszerza layout modułu
+    ├── layout/default.json          rozszerza layout modułu
     ├── templates/html/footer.blade.php
     └── web/...
 ```
@@ -245,10 +263,12 @@ final class PostsGrid extends GridDefinition
 }
 ```
 
-```xml
-<block name="posts.grid" class="Cosmos\Backend\UI\Block\Widget\Grid">
-    <arguments><argument name="grid" type="object">Acme\Blog\UI\Grid\PostsGrid</argument></arguments>
-</block>
+```json
+"into": {"content": [{
+    "block": "posts.grid",
+    "class": "Cosmos\\Backend\\UI\\Block\\Widget\\Grid",
+    "args": {"grid": {"$object": "Acme\\Blog\\UI\\Grid\\PostsGrid"}}
+}]}
 ```
 
 Przyciski akcji strony: blok `Cosmos\Backend\UI\Block\Widget\Button` w kontenerze `page.actions` (argumenty: `label`, `variant`, `route`/`url`, `form`, `method`, `confirm`). Komunikaty po przekierowaniu: `Cosmos\Backend\Application\Service\Messages`.

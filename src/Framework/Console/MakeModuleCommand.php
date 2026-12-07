@@ -115,19 +115,20 @@ final class MakeModuleCommand extends Command
 
         PHP);
 
-        $files->put("{$path}/view/frontend/layout/{$handle}_index_index.xml", <<<XML
-        <?xml version="1.0"?>
-        <layout layout="1column">
-            <referenceContainer name="content">
-                <block name="{$handle}.index" template="{$name}::index">
-                    <arguments>
-                        <argument name="heading" type="string">{$module}</argument>
-                    </arguments>
-                </block>
-            </referenceContainer>
-        </layout>
-
-        XML);
+        $layout = [
+            'layout' => '1column',
+            'into' => [
+                'content' => [[
+                    'block' => "{$handle}.index",
+                    'template' => "{$name}::index",
+                    'args' => ['heading' => $module],
+                ]],
+            ],
+        ];
+        $files->put(
+            "{$path}/view/frontend/layout/{$handle}_index_index.json",
+            json_encode($layout, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n",
+        );
 
         $files->put("{$path}/view/frontend/templates/index.blade.php", <<<'BLADE'
         <section>

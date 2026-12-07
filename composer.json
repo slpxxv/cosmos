@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "cosmos/cosmos",
     "type": "project",
-    "description": "Cosmos \u2013 modular application platform built on Laravel.",
+    "description": "Cosmos – modular application platform built on Laravel.",
     "keywords": [
         "cosmos",
         "laravel",
@@ -14,8 +14,7 @@
         "php": "^8.4",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-        "ext-simplexml": "*",
-        "ext-dom": "*"
+        "ext-json": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

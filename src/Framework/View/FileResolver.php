@@ -63,14 +63,14 @@ final class FileResolver
 
         foreach ($this->modules->enabled() as $module) {
             foreach ([Area::BASE, $area] as $dir) {
-                $files[] = $module->path("view/{$dir}/{$type}/{$handle}.xml");
+                $files[] = $module->path("view/{$dir}/{$type}/{$handle}.json");
             }
         }
 
         foreach (array_reverse($this->design->themeChain()) as $theme) {
-            $files[] = $theme->path("{$type}/{$handle}.xml");
+            $files[] = $theme->path("{$type}/{$handle}.json");
             foreach ($this->modules->enabled() as $module) {
-                $files[] = $theme->path("{$module->name}/{$type}/{$handle}.xml");
+                $files[] = $theme->path("{$module->name}/{$type}/{$handle}.json");
             }
         }
 

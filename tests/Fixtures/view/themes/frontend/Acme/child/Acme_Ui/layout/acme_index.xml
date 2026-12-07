@@ -1,7 +1,0 @@
-<?xml version="1.0"?>
-<layout>
-    <move element="first" destination="header"/>
-    <referenceBlock name="hello">
-        <arguments><argument name="greeting" type="string">Hi</argument></arguments>
-    </referenceBlock>
-</layout>

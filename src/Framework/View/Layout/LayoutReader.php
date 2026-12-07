@@ -5,22 +5,26 @@ declare(strict_types=1);
 namespace Cosmos\Framework\View\Layout;
 
 use Cosmos\Framework\View\Element\Template;
-use SimpleXMLElement;
 
 /**
- * Applies merged layout instructions to a Structure.
+ * Applies decoded JSON layout files to a Structure.
  *
- * Supported instructions:
- *   <container name label htmlTag htmlClass htmlId before after as/>
- *   <block name class template as before after ifconfig acl display><arguments/>...</block>
- *   <referenceContainer name htmlTag htmlClass display remove>...</referenceContainer>
- *   <referenceBlock name template class display remove><arguments/>...</referenceBlock>
- *   <move element destination as before after/>
- *   <remove name/>
- *   <head><title/><css src/><script src/><meta name content/><remove src/></head>
- *   <body><attribute name="class" value=""/>...</body>
+ *   {
+ *     "layout":    "1column",                         page layout (last one wins)
+ *     "update":    ["other_handle"],                  loaded before this file
+ *     "head":      {"title", "css", "scripts", "meta", "remove"},
+ *     "body":      {"class": "a b"},
+ *     "structure": [element, ...],                    root-level elements (page layouts)
+ *     "into":      {"container.or.block": [element, ...]},
+ *     "set":       {"name": {"template", "class", "args", "html", "before", "after", "display", ...}},
+ *     "move":      [{"element", "to", "as", "before", "after"}],
+ *     "remove":    ["name", ...]
+ *   }
  *
- * Moves and removals run after all other instructions, in that order.
+ *   element: {"container": "name", "html": {"tag", "class", "id"}, "before", "after", "as", "children": [...]}
+ *            {"block": "name", "class", "template", "args": {...}, "ifconfig", "acl", "before", "after", "as", "children": [...]}
+ *
+ * Within a file: structure → into → set. Moves and removals of all files run last.
  */
 final class LayoutReader
 {
@@ -30,140 +34,126 @@ final class LayoutReader
     /** @var list<string> */
     private array $removals = [];
 
-    private int $anonymous = 0;
-
-    public function __construct(private readonly ArgumentParser $arguments = new ArgumentParser) {}
-
-    public function read(SimpleXMLElement $layout, Structure $structure, PageHead $head): void
+    /** @param list<array<string, mixed>> $docs */
+    public function read(array $docs, Structure $structure, PageHead $head): void
     {
         $this->moves = [];
         $this->removals = [];
-        $this->children($layout, null, $structure, $head);
+
+        foreach ($docs as $doc) {
+            $this->apply($doc, $structure, $head);
+        }
 
         foreach ($this->moves as $move) {
-            $structure->move($move['element'], $move['destination'], $move['as'], $move['before'], $move['after']);
+            $structure->move($move['element'], $move['to'], $move['as'] ?? null, $move['before'] ?? null, $move['after'] ?? null);
         }
         foreach ($this->removals as $name) {
             $structure->remove($name);
         }
     }
 
-    private function children(SimpleXMLElement $node, ?string $parent, Structure $structure, PageHead $head): void
+    /** @param array<string, mixed> $doc */
+    private function apply(array $doc, Structure $structure, PageHead $head): void
     {
-        foreach ($node->children() as $child) {
-            $this->instruction($child, $parent, $structure, $head);
+        $this->head($doc['head'] ?? [], $head);
+        if (isset($doc['body']['class'])) {
+            $head->addBodyClass(...preg_split('/\s+/', trim((string) $doc['body']['class'])) ?: []);
+        }
+
+        foreach ($doc['structure'] ?? [] as $element) {
+            $this->element($element, null, $structure);
+        }
+        foreach ($doc['into'] ?? [] as $parent => $elements) {
+            foreach ($elements as $element) {
+                $this->element($element, (string) $parent, $structure);
+            }
+        }
+        foreach ($doc['set'] ?? [] as $name => $changes) {
+            $structure->update((string) $name, $this->attributes($changes));
+        }
+        foreach ($doc['move'] ?? [] as $move) {
+            $this->moves[] = $move;
+        }
+        foreach ($doc['remove'] ?? [] as $name) {
+            $this->removals[] = (string) $name;
         }
     }
 
-    private function instruction(SimpleXMLElement $node, ?string $parent, Structure $structure, PageHead $head): void
+    /** @param array<string, mixed> $element */
+    private function element(array $element, ?string $parent, Structure $structure): void
     {
-        $attributes = self::attributes($node);
+        $isContainer = isset($element['container']);
+        $name = (string) ($element['container'] ?? $element['block']);
+        $attributes = $this->attributes($element);
+        unset($attributes['container'], $attributes['block'], $attributes['children']);
 
-        switch ($node->getName()) {
-            case 'container':
-                $name = $attributes['name'] ?? $this->anonymousName('container');
-                $structure->declare($name, Structure::CONTAINER, $parent, self::without($attributes, 'name'));
-                $this->children($node, $name, $structure, $head);
-                break;
+        if (! $isContainer) {
+            $attributes['class'] ??= Template::class;
+            $attributes['arguments'] ??= [];
+        }
 
-            case 'block':
-                $name = $attributes['name'] ?? $this->anonymousName('block');
-                $attributes['class'] ??= Template::class;
-                $attributes['arguments'] = $this->blockArguments($node);
-                $structure->declare($name, Structure::BLOCK, $parent, self::without($attributes, 'name'));
-                $this->children($node, $name, $structure, $head);
-                break;
+        $structure->declare($name, $isContainer ? Structure::CONTAINER : Structure::BLOCK, $parent, $attributes);
 
-            case 'referenceContainer':
-            case 'referenceBlock':
-                $name = $attributes['name'] ?? '';
-                if (($attributes['remove'] ?? 'false') === 'true') {
-                    $this->removals[] = $name;
-                    break;
-                }
-                $update = self::without($attributes, 'name', 'remove');
-                $arguments = $this->blockArguments($node);
-                if ($arguments !== []) {
-                    $update['arguments'] = $arguments;
-                }
-                $structure->update($name, $update);
-                $this->children($node, $name, $structure, $head);
-                break;
-
-            case 'move':
-                $this->moves[] = [
-                    'element' => $attributes['element'] ?? '',
-                    'destination' => $attributes['destination'] ?? '',
-                    'as' => $attributes['as'] ?? null,
-                    'before' => $attributes['before'] ?? null,
-                    'after' => $attributes['after'] ?? null,
-                ];
-                break;
-
-            case 'remove':
-                $this->removals[] = $attributes['name'] ?? '';
-                break;
-
-            case 'head':
-                $this->head($node, $head);
-                break;
-
-            case 'body':
-                foreach ($node->children() as $child) {
-                    if ($child->getName() === 'attribute' && (string) $child['name'] === 'class') {
-                        $head->addBodyClass(...preg_split('/\s+/', trim((string) $child['value'])) ?: []);
-
-                        continue;
-                    }
-                    $this->instruction($child, $parent, $structure, $head);
-                }
-                break;
-
-            case 'arguments':
-                break;
+        foreach ($element['children'] ?? [] as $child) {
+            $this->element($child, $name, $structure);
         }
     }
 
-    private function head(SimpleXMLElement $node, PageHead $head): void
+    /**
+     * Maps JSON keys to structure attributes.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function attributes(array $data): array
     {
-        foreach ($node->children() as $child) {
-            $attributes = self::attributes($child);
-            match ($child->getName()) {
-                'title' => $head->title = trim((string) $child),
-                'css' => $head->css[$attributes['src']] = self::without($attributes, 'src'),
-                'script' => $head->scripts[$attributes['src']] = self::without($attributes, 'src'),
-                'meta' => $head->meta[$attributes['name']] = $attributes['content'] ?? '',
-                'remove' => $head->removeAsset($attributes['src'] ?? ''),
-                default => null,
-            };
+        $attributes = $data;
+        unset($attributes['html'], $attributes['args']);
+
+        foreach (['tag' => 'htmlTag', 'class' => 'htmlClass', 'id' => 'htmlId'] as $key => $attribute) {
+            if (isset($data['html'][$key])) {
+                $attributes[$attribute] = (string) $data['html'][$key];
+            }
         }
-    }
-
-    /** @return array<string, mixed> */
-    private function blockArguments(SimpleXMLElement $node): array
-    {
-        return isset($node->arguments) ? $this->arguments->parse($node->arguments) : [];
-    }
-
-    private function anonymousName(string $type): string
-    {
-        return sprintf('%s.anonymous.%d', $type, ++$this->anonymous);
-    }
-
-    /** @return array<string, string> */
-    private static function attributes(SimpleXMLElement $node): array
-    {
-        $attributes = [];
-        foreach ($node->attributes() as $key => $value) {
-            $attributes[$key] = (string) $value;
+        if (array_key_exists('args', $data)) {
+            $attributes['arguments'] = Arguments::normalize((array) $data['args']);
+        }
+        foreach (['display', 'renderEmpty'] as $flag) {
+            if (is_bool($attributes[$flag] ?? null)) {
+                $attributes[$flag] = $attributes[$flag] ? 'true' : 'false';
+            }
         }
 
         return $attributes;
     }
 
-    /** @param array<string, mixed> $attributes */
-    private static function without(array $attributes, string ...$keys): array
+    /** @param array<string, mixed> $data */
+    private function head(array $data, PageHead $head): void
     {
-        return array_diff_key($attributes, array_flip($keys));
+        if (isset($data['title'])) {
+            $head->title = (string) $data['title'];
+        }
+        foreach (['css' => 'css', 'scripts' => 'scripts'] as $key => $property) {
+            foreach ($data[$key] ?? [] as $asset) {
+                $asset = is_string($asset) ? ['src' => $asset] : $asset;
+                $src = (string) $asset['src'];
+                unset($asset['src']);
+                $attributes = [];
+                foreach ($asset as $attribute => $value) {
+                    if ($value === false) {
+                        continue;
+                    }
+                    // Boolean attributes: {"defer": true} renders defer="defer".
+                    $attributes[$attribute] = $value === true ? $attribute : (string) $value;
+                }
+                $head->{$property}[$src] = $attributes;
+            }
+        }
+        foreach ($data['meta'] ?? [] as $name => $content) {
+            $head->meta[(string) $name] = (string) $content;
+        }
+        foreach ($data['remove'] ?? [] as $src) {
+            $head->removeAsset((string) $src);
+        }
     }
 }

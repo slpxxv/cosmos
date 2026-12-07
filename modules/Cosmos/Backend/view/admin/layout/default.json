@@ -1,0 +1,53 @@
+{
+    "layout": "admin-1column",
+    "head": {
+        "title": "Admin",
+        "meta": {"robots": "noindex, nofollow"},
+        "css": ["Cosmos_Backend::css/admin.css"],
+        "scripts": [{"src": "Cosmos_Backend::js/admin.js", "defer": true}]
+    },
+    "body": {"class": "admin-area"},
+    "into": {
+        "menu.wrapper": [
+            {"block": "logo", "template": "Cosmos_Backend::page/logo"},
+            {
+                "block": "menu",
+                "class": "Cosmos\\Backend\\UI\\Block\\Menu",
+                "template": "Cosmos_Backend::page/menu"
+            }
+        ],
+        "header.context": [
+            {
+                "block": "header.context.site",
+                "template": "Cosmos_Backend::page/context",
+                "args": {"site_name": {"$config": "general/site/name"}}
+            }
+        ],
+        "header.panel": [
+            {
+                "block": "user.menu",
+                "class": "Cosmos\\Backend\\UI\\Block\\UserMenu",
+                "template": "Cosmos_Backend::page/user-menu"
+            }
+        ],
+        "page.title.container": [
+            {
+                "block": "page.title",
+                "class": "Cosmos\\Backend\\UI\\Block\\PageTitle",
+                "template": "Cosmos_Backend::page/title"
+            }
+        ],
+        "page.messages": [
+            {
+                "block": "messages",
+                "class": "Cosmos\\Backend\\UI\\Block\\Messages",
+                "template": "Cosmos_Backend::page/messages"
+            }
+        ],
+        "footer": [{"block": "copyright", "template": "Cosmos_Backend::page/footer"}],
+        "before.body.end": [
+            {"block": "icons", "template": "Cosmos_Backend::page/icons"},
+            {"block": "confirm.dialog", "template": "Cosmos_Backend::widget/confirm"}
+        ]
+    }
+}

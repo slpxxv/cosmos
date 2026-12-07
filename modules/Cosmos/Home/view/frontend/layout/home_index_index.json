@@ -1,0 +1,21 @@
+{
+    "into": {
+        "content": [
+            {
+                "block": "home.intro",
+                "template": "Cosmos_Home::intro",
+                "args": {
+                    "site_name": {"$config": "general/site/name"},
+                    "admin_url": {"$url": "admin.dashboard"}
+                }
+            }
+        ],
+        "header.links": [
+            {
+                "block": "header.admin_link",
+                "class": "Cosmos\\Framework\\View\\Element\\Text",
+                "args": {"text": "<a href=\"/admin\">Admin</a>"}
+            }
+        ]
+    }
+}

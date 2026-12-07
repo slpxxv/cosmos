@@ -1,0 +1,82 @@
+{
+    "description": "Admin page skeleton: navigation, header, title bar with page.actions, messages, main (content.top, content, content.bottom), footer.",
+    "structure": [
+        {
+            "container": "root",
+            "children": [
+                {
+                    "container": "admin.wrapper",
+                    "html": {"tag": "div", "class": "admin"},
+                    "children": [
+                        {
+                            "container": "menu.wrapper",
+                            "html": {"tag": "nav", "class": "admin__nav", "id": "admin-nav"}
+                        },
+                        {
+                            "container": "page.wrapper",
+                            "html": {"tag": "div", "class": "admin__page"},
+                            "children": [
+                                {
+                                    "container": "header",
+                                    "html": {"tag": "header", "class": "page-header"},
+                                    "children": [
+                                        {
+                                            "container": "header.context",
+                                            "html": {"tag": "div", "class": "page-header__context"}
+                                        },
+                                        {
+                                            "container": "header.panel",
+                                            "html": {"tag": "div", "class": "page-header__panel"}
+                                        }
+                                    ]
+                                },
+                                {
+                                    "container": "page.title.wrapper",
+                                    "html": {
+                                        "tag": "div",
+                                        "class": "page-title-bar",
+                                        "id": "page-title-bar"
+                                    },
+                                    "children": [
+                                        {"container": "page.title.container"},
+                                        {
+                                            "container": "page.actions",
+                                            "html": {"tag": "div", "class": "page-actions"}
+                                        }
+                                    ]
+                                },
+                                {
+                                    "container": "page.messages",
+                                    "html": {"tag": "div", "class": "page-messages"}
+                                },
+                                {
+                                    "container": "main",
+                                    "html": {"tag": "main", "class": "page-main", "id": "main"},
+                                    "children": [
+                                        {"container": "content.top"},
+                                        {
+                                            "container": "columns",
+                                            "html": {"tag": "div", "class": "page-columns"},
+                                            "children": [
+                                                {
+                                                    "container": "content",
+                                                    "html": {"tag": "div", "class": "page-content"}
+                                                }
+                                            ]
+                                        },
+                                        {"container": "content.bottom"}
+                                    ]
+                                },
+                                {
+                                    "container": "footer",
+                                    "html": {"tag": "footer", "class": "page-footer"}
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {"container": "before.body.end"}
+            ]
+        }
+    ]
+}
