@@ -2,5 +2,9 @@
     "layout": {
         "enabled": true,
         "invalidated": false
+    },
+    "config": {
+        "enabled": true,
+        "invalidated": false
     }
 }
