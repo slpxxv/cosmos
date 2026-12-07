@@ -33,6 +33,7 @@ final readonly class SaveSettings
         private CacheManager $cache,
         private Dispatcher $events,
         private ConnectionInterface $db,
+        private ConfigReader $reader,
     ) {}
 
     /**
@@ -76,6 +77,7 @@ final readonly class SaveSettings
 
         if ($changed !== []) {
             $this->cache->flush('config');
+            $this->reader->forget();
             $this->events->dispatch(new SettingsSaved($sectionId, $scope, $changed));
         }
 

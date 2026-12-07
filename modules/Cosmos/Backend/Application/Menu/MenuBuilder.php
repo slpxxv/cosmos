@@ -72,7 +72,7 @@ final class MenuBuilder
                 route: $item['route'] ?? null,
                 icon: $item['icon'] ?? null,
                 sort: (int) ($item['sort'] ?? 0),
-                acl: $item['acl'] ?? $id,
+                acl: array_key_exists('acl', $item) ? $item['acl'] : $id,
                 parent: $item['parent'] ?? null,
             );
         }
