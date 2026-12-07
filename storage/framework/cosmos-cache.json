@@ -6,5 +6,9 @@
     "config": {
         "enabled": true,
         "invalidated": false
+    },
+    "structure": {
+        "enabled": true,
+        "invalidated": false
     }
 }

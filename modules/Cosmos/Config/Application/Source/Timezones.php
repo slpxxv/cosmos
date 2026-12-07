@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cosmos\Config\Application\Source;
 
-use Cosmos\Config\Domain\Source\OptionSource;
+use Cosmos\Framework\Config\OptionSource;
 use DateTimeZone;
 
 final class Timezones implements OptionSource

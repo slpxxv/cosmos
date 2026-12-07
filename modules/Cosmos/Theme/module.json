@@ -2,7 +2,5 @@
     "name": "Cosmos_Theme",
     "version": "1.0.0",
     "description": "Page skeleton: root template and base page layouts.",
-    "sequence": [
-        "Cosmos_Config"
-    ]
+    "sequence": []
 }
