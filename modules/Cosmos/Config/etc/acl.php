@@ -2,7 +2,7 @@
 
 // ACL resources: id => [label, children]. Merged into one tree by the User module.
 return [
-    'Cosmos_Backend::stores' => [
+    'Cosmos_Backend::system' => [
         'children' => [
             'Cosmos_Config::config' => [
                 'label' => 'Settings',

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'Cosmos_Backend::stores' => [
+    'Cosmos_Backend::system' => [
         'children' => [
             'Cosmos_Config::config' => [
                 'children' => [
