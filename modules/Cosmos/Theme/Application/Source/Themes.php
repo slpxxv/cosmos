@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cosmos\Theme\Application\Source;
 
-use Cosmos\Config\Domain\Source\OptionSource;
+use Cosmos\Framework\Config\OptionSource;
 use Cosmos\Framework\View\Area;
 use Cosmos\Framework\View\Theme\ThemeRegistry;
 

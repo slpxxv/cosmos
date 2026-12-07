@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cosmos\Config\Domain\Source;
+namespace Cosmos\Framework\Config;
 
 /**
- * Options of select-like fields.
+ * Options of select-like setting fields and form inputs.
  */
 interface OptionSource
 {

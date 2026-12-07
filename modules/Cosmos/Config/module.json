@@ -2,7 +2,9 @@
     "name": "Cosmos_Config",
     "version": "1.0.0",
     "description": "System settings: scoped storage, settings structure declared by modules, reader with defaults.",
-    "sequence": [],
+    "sequence": [
+        "Cosmos_Backend"
+    ],
     "providers": [
         "Cosmos\\Config\\Infrastructure\\Provider\\ApplyLocaleSettings"
     ]

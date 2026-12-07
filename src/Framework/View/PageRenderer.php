@@ -40,11 +40,12 @@ final readonly class PageRenderer
         $layout = $this->layout($page);
         $head = $layout->head();
 
-        $body = $layout->renderElement(Layout::ROOT);
-
         if ($page->getTitle() !== null) {
             $head->title = $page->getTitle();
         }
+
+        // Blocks may still change the head while the body renders.
+        $body = $layout->renderElement(Layout::ROOT);
         if ($layout->pageLayout() !== null) {
             $head->addBodyClass('page-layout-'.$layout->pageLayout());
         }
