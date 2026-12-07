@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<layout>
+    <referenceContainer name="page.actions">
+        <block name="cache.flush" class="Cosmos\Backend\UI\Block\Widget\Button">
+            <arguments>
+                <argument name="label" type="string" translate="true">Flush all</argument>
+                <argument name="route" type="string">admin.cache.flush</argument>
+                <argument name="method" type="string">POST</argument>
+                <argument name="confirm" type="string" translate="true">Flush every cache type? Pages will be slower until caches warm up.</argument>
+            </arguments>
+        </block>
+    </referenceContainer>
+    <referenceContainer name="content">
+        <block name="cache.types" class="Cosmos\Backend\UI\Block\CacheTypes" template="Cosmos_Backend::system/cache"/>
+    </referenceContainer>
+</layout>

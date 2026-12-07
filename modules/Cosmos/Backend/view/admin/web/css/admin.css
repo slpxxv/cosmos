@@ -260,3 +260,5 @@ select[multiple].select { background-image: none; padding-right: 10px; min-heigh
 .tree ul { margin-left: 22px; padding-left: 12px; border-left: 1px solid var(--line); }
 .tree li { padding: 3px 0; }
 .tree code { margin-left: 6px; font-size: 11px; color: var(--text-faint); }
+.note { margin: 12px 2px 0; font-size: 12px; color: var(--text-muted); }
+.grid__mass { width: auto; }

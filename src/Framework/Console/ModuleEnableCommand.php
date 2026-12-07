@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cosmos\Framework\Console;
 
+use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Framework\Module\ModuleRegistry;
 use Illuminate\Console\Command;
 
@@ -13,7 +14,7 @@ final class ModuleEnableCommand extends Command
 
     protected $description = 'Enable one or more modules';
 
-    public function handle(ModuleRegistry $registry): int
+    public function handle(ModuleRegistry $registry, CacheManager $cache): int
     {
         $names = $this->argument('modules');
         $changes = [];
@@ -35,7 +36,8 @@ final class ModuleEnableCommand extends Command
         }
 
         $registry->state()->write($changes);
-        $this->info('Enabled: '.implode(', ', $names));
+        $cache->flush();
+        $this->info('Enabled: '.implode(', ', $names).'. Cosmos caches flushed.');
         $this->line('Run <comment>php artisan migrate</comment> to apply module schema changes.');
 
         return self::SUCCESS;

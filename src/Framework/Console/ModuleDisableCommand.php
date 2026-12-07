@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cosmos\Framework\Console;
 
+use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Framework\Module\ModuleRegistry;
 use Illuminate\Console\Command;
 
@@ -13,7 +14,7 @@ final class ModuleDisableCommand extends Command
 
     protected $description = 'Disable one or more modules';
 
-    public function handle(ModuleRegistry $registry): int
+    public function handle(ModuleRegistry $registry, CacheManager $cache): int
     {
         $names = $this->argument('modules');
 
@@ -35,7 +36,8 @@ final class ModuleDisableCommand extends Command
         }
 
         $registry->state()->write(array_fill_keys($names, false));
-        $this->info('Disabled: '.implode(', ', $names));
+        $cache->flush();
+        $this->info('Disabled: '.implode(', ', $names).'. Cosmos caches flushed.');
 
         return self::SUCCESS;
     }
