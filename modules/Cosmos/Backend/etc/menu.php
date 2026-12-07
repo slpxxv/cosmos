@@ -34,4 +34,16 @@ return [
         'sort' => 30,
         'acl' => null,
     ],
+    'Cosmos_Backend::cache' => [
+        'title' => 'Cache management',
+        'parent' => 'Cosmos_Backend::system_tools',
+        'route' => 'admin.cache.index',
+        'sort' => 10,
+    ],
+    'Cosmos_Backend::modules' => [
+        'title' => 'Modules',
+        'parent' => 'Cosmos_Backend::system_tools',
+        'route' => 'admin.modules.index',
+        'sort' => 20,
+    ],
 ];

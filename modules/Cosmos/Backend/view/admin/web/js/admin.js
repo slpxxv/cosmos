@@ -140,3 +140,10 @@ document.querySelectorAll('[data-tree]').forEach((tree) => {
         }
     });
 });
+
+/* [data-check-all="name"] toggles every checkbox with that name in the same form. */
+document.addEventListener('change', (event) => {
+    const master = event.target.closest('[data-check-all]');
+    if (!master) return;
+    master.form.querySelectorAll(`input[type=checkbox][name="${master.dataset.checkAll}"]`).forEach((box) => { box.checked = master.checked; });
+});

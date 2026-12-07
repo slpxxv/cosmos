@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<layout>
+    <referenceContainer name="content">
+        <block name="modules.list" class="Cosmos\Backend\UI\Block\ModuleList" template="Cosmos_Backend::system/modules"/>
+    </referenceContainer>
+</layout>
