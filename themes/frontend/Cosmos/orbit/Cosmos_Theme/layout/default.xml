@@ -1,7 +1,0 @@
-<?xml version="1.0"?>
-<!-- Orbit extends the module layout: one extra stylesheet; the rest is inherited. -->
-<layout>
-    <head>
-        <css src="css/orbit.css"/>
-    </head>
-</layout>

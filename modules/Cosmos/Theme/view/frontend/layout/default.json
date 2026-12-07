@@ -1,0 +1,30 @@
+{
+    "layout": "1column",
+    "head": {"css": ["css/styles.css"]},
+    "into": {
+        "header": [
+            {
+                "container": "header.inner",
+                "html": {"tag": "div", "class": "header__inner"},
+                "children": [
+                    {
+                        "block": "logo",
+                        "template": "Cosmos_Theme::html/logo",
+                        "args": {"site_name": {"$config": "general/site/name"}}
+                    },
+                    {
+                        "container": "header.links",
+                        "html": {"tag": "nav", "class": "header__links"}
+                    }
+                ]
+            }
+        ],
+        "footer": [
+            {
+                "block": "copyright",
+                "template": "Cosmos_Theme::html/footer",
+                "args": {"site_name": {"$config": "general/site/name"}}
+            }
+        ]
+    }
+}

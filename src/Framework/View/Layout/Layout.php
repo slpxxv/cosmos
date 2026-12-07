@@ -56,10 +56,7 @@ final class Layout
         $this->handles = $merged->handles;
         $this->pageLayout = $merged->pageLayout;
 
-        if ($merged->page !== null) {
-            $this->reader->read($merged->page, $this->structure, $this->head);
-        }
-        $this->reader->read($merged->layout, $this->structure, $this->head);
+        $this->reader->read([...$merged->page, ...$merged->layout], $this->structure, $this->head);
 
         return $this;
     }

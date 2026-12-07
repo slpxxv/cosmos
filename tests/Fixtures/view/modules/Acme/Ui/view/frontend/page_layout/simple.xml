@@ -1,7 +1,0 @@
-<?xml version="1.0"?>
-<layout>
-    <container name="root">
-        <container name="header" htmlTag="header"/>
-        <container name="content" htmlTag="main" htmlClass="content"/>
-    </container>
-</layout>

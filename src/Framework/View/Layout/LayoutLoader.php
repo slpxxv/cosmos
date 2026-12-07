@@ -8,11 +8,11 @@ use Cosmos\Framework\Cache\CacheManager;
 use Cosmos\Framework\View\DesignContext;
 use Cosmos\Framework\View\Exception\ViewException;
 use Cosmos\Framework\View\FileResolver;
-use SimpleXMLElement;
+use JsonException;
 
 /**
- * Collects layout XML files for a list of handles and merges them into one
- * document. <update handle="..."/> pulls in other handles in place.
+ * Collects the JSON layout files of a list of handles in apply order.
+ * Handles listed in a file's "update" are loaded before that file.
  */
 final class LayoutLoader
 {
@@ -22,9 +22,7 @@ final class LayoutLoader
         private readonly CacheManager $cache,
     ) {}
 
-    /**
-     * @param  list<string>  $handles
-     */
+    /** @param list<string> $handles */
     public function load(array $handles): MergedLayout
     {
         $key = implode('|', [
@@ -34,35 +32,31 @@ final class LayoutLoader
         ]);
 
         $data = $this->cache->remember('layout', 'handles:'.md5($key), function () use ($handles): array {
-            $merged = new SimpleXMLElement('<layout/>');
-            $pageLayout = null;
+            $docs = [];
             $loaded = [];
+            $pageLayout = null;
             foreach ($handles as $handle) {
-                $this->mergeHandle($merged, $handle, 'layout', $loaded, $pageLayout);
+                $this->collect($handle, 'layout', $docs, $loaded, $pageLayout);
             }
 
-            $pageXml = null;
+            $page = [];
             if ($pageLayout !== null) {
-                $page = new SimpleXMLElement('<layout/>');
-                $ignored = null;
                 $seen = [];
-                $this->mergeHandle($page, $pageLayout, 'page_layout', $seen, $ignored);
-                $pageXml = $page->asXML();
+                $ignored = null;
+                $this->collect($pageLayout, 'page_layout', $page, $seen, $ignored);
             }
 
-            return ['layout' => $merged->asXML(), 'page' => $pageXml, 'pageLayout' => $pageLayout, 'handles' => array_keys($loaded)];
+            return ['layout' => $docs, 'page' => $page, 'pageLayout' => $pageLayout, 'handles' => array_keys($loaded)];
         });
 
-        return new MergedLayout(
-            new SimpleXMLElement($data['layout']),
-            $data['page'] !== null ? new SimpleXMLElement($data['page']) : null,
-            $data['pageLayout'],
-            $data['handles'],
-        );
+        return new MergedLayout($data['layout'], $data['page'], $data['pageLayout'], $data['handles']);
     }
 
-    /** @param array<string, true> $loaded */
-    private function mergeHandle(SimpleXMLElement $target, string $handle, string $type, array &$loaded, ?string &$pageLayout): void
+    /**
+     * @param  list<array<string, mixed>>  $docs
+     * @param  array<string, true>  $loaded
+     */
+    private function collect(string $handle, string $type, array &$docs, array &$loaded, ?string &$pageLayout): void
     {
         if (isset($loaded[$handle])) {
             return;
@@ -75,43 +69,31 @@ final class LayoutLoader
         }
 
         foreach ($files as $file) {
-            $xml = $this->parse($file);
-            if (isset($xml['layout'])) {
-                $pageLayout = (string) $xml['layout'];
+            $doc = $this->parse($file);
+            foreach ($doc['update'] ?? [] as $update) {
+                $this->collect((string) $update, $type, $docs, $loaded, $pageLayout);
             }
-            foreach ($xml->children() as $node) {
-                if ($node->getName() === 'update') {
-                    $this->mergeHandle($target, (string) $node['handle'], $type, $loaded, $pageLayout);
-
-                    continue;
-                }
-                self::append($target, $node);
+            if (isset($doc['layout'])) {
+                $pageLayout = (string) $doc['layout'];
             }
+            unset($doc['update'], $doc['$schema'], $doc['description'], $doc['layout']);
+            $docs[] = $doc;
         }
     }
 
-    private function parse(string $file): SimpleXMLElement
+    /** @return array<string, mixed> */
+    private function parse(string $file): array
     {
-        $previous = libxml_use_internal_errors(true);
         try {
-            $xml = simplexml_load_file($file);
-            if ($xml === false) {
-                $error = libxml_get_last_error();
-                throw new ViewException(sprintf(
-                    'Invalid layout XML in %s:%d: %s', $file, $error->line ?? 0, trim($error->message ?? 'unknown error')
-                ));
-            }
-
-            return $xml;
-        } finally {
-            libxml_clear_errors();
-            libxml_use_internal_errors($previous);
+            $doc = json_decode((string) file_get_contents($file), true, 64, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw new ViewException(sprintf('Invalid JSON in layout %s: %s', $file, $e->getMessage()), previous: $e);
         }
-    }
+        if (! is_array($doc) || array_is_list($doc) && $doc !== []) {
+            throw new ViewException(sprintf('Layout %s must contain a JSON object.', $file));
+        }
+        LayoutSchema::validate($doc, $file);
 
-    private static function append(SimpleXMLElement $target, SimpleXMLElement $node): void
-    {
-        $domTarget = dom_import_simplexml($target);
-        $domTarget->appendChild($domTarget->ownerDocument->importNode(dom_import_simplexml($node), true));
+        return $doc;
     }
 }

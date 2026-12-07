@@ -1,7 +1,0 @@
-<?xml version="1.0"?>
-<layout>
-    <update handle="admin-1column"/>
-    <referenceContainer name="columns" htmlClass="page-columns page-columns--sidebar">
-        <container name="sidebar" htmlTag="aside" htmlClass="page-sidebar" before="-"/>
-    </referenceContainer>
-</layout>

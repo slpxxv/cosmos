@@ -1,8 +1,0 @@
-<?xml version="1.0"?>
-<layout>
-    <referenceContainer name="content">
-        <block name="shared" class="Cosmos\Framework\View\Element\Text" after="-">
-            <arguments><argument name="text" type="string">[shared]</argument></arguments>
-        </block>
-    </referenceContainer>
-</layout>
