@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+    <referenceContainer name="dashboard.primary">
+        <block name="dashboard.sign_ins" class="Cosmos\User\UI\Block\RecentSignIns" template="Cosmos_User::dashboard/sign-ins" acl="Cosmos_User::users_manage">
+            <arguments>
+                <argument name="limit" type="number">6</argument>
+            </arguments>
+        </block>
+    </referenceContainer>
+</layout>

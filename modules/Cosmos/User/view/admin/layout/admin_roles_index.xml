@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<layout>
+    <referenceContainer name="page.actions">
+        <block name="roles.add" class="Cosmos\Backend\UI\Block\Widget\Button">
+            <arguments>
+                <argument name="label" type="string" translate="true">Add role</argument>
+                <argument name="variant" type="string">primary</argument>
+                <argument name="route" type="string">admin.roles.create</argument>
+            </arguments>
+        </block>
+    </referenceContainer>
+    <referenceContainer name="content">
+        <block name="roles.grid" class="Cosmos\Backend\UI\Block\Widget\Grid">
+            <arguments>
+                <argument name="grid" type="object">Cosmos\User\UI\Grid\RolesGrid</argument>
+            </arguments>
+        </block>
+    </referenceContainer>
+</layout>

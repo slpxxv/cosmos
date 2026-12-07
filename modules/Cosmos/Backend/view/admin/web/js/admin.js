@@ -118,3 +118,25 @@
     });
     if (dependents.length) { document.addEventListener('change', evaluate); evaluate(); }
 })();
+
+/* Grid rows with data-href open on click; selects with data-autosubmit submit their form. */
+document.addEventListener('click', (event) => {
+    const row = event.target.closest('tr[data-href]');
+    if (row && !event.target.closest('a, button, input, select, label')) window.location = row.dataset.href;
+});
+document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-autosubmit]')) event.target.form?.requestSubmit();
+});
+
+/* Checkbox trees: checking a node checks its descendants; checking a child checks its ancestors. */
+document.querySelectorAll('[data-tree]').forEach((tree) => {
+    tree.addEventListener('change', (event) => {
+        const box = event.target;
+        if (box.type !== 'checkbox') return;
+        box.closest('li').querySelectorAll('ul input[type=checkbox]').forEach((child) => { child.checked = box.checked; });
+        if (box.checked) {
+            let li = box.closest('li').parentElement.closest('li');
+            while (li) { li.querySelector(':scope > label input').checked = true; li = li.parentElement.closest('li'); }
+        }
+    });
+});
