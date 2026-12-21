@@ -9,7 +9,7 @@ Copy the closest existing implementation; do not invent a new pattern. Declarati
 
 ## New module
 
-Core module: `modules/Cosmos/<Name>/module.json`; project module: `modules/<Vendor>/<Name>` (`name`, `version`, `description`, `sequence`, `providers`). `modules/Cosmos/UrlRewrite` is a complete small example: entity, repository, use case, migration, admin grid and form, ACL, menu, tests. Package: see `MakeModuleCommand --package`.
+Project module: `modules/<Vendor>/<Name>` (`name`, `version`, `description`, `sequence`, `providers`), created with `php artisan cosmos:make:module Vendor_Name`. `UrlRewrite` in the core is a complete small example: entity, repository, use case, migration, admin grid and form, ACL, menu. Package: see `MakeModuleCommand --package`.
 
 | To add | Declare in | Copy from |
 |---|---|---|
@@ -23,17 +23,17 @@ Core module: `modules/Cosmos/<Name>/module.json`; project module: `modules/<Vend
 | E-mail | `etc/emails.php` + Blade in `view/base/templates/email/` | `User/etc/emails.php`, `AdminPasswordRecovery` |
 | Scheduled task | `etc/schedule.php` | `src/Framework/Schedule/ModuleSchedule.php` |
 | Console command | `etc/commands.php` | `User/etc/commands.php` |
-| Cached storefront page | `Page::make(...)->cacheable()` + tags | README, "Full page cache" |
-| Segment / visitor data | `etc/segments.php` / `etc/private.php` | `tests/Fixtures/segment`, `slpxxv/cosmos-customer` |
-| Friendly URL | `UrlRewriter` + `etc/url_handlers.php` | `tests/Fixtures/url` |
+| Cached storefront page | `Page::make(...)->cacheable()` + tags | `docs/cache.md` |
+| Segment / visitor data | `etc/segments.php` / `etc/private.php` | `slpxxv/cosmos-customer` |
+| Friendly URL | `UrlRewriter` + `etc/url_handlers.php` | `tests/Fixtures/url` (core repository only) |
 | Sitemap pages | `etc/sitemap.php` | `Seo/Infrastructure/Sitemap` |
 | React component | `view/frontend/react/<Name>.tsx` + `"component"` in layout, plus Blade template | `Theme/view/frontend/react/Footer.tsx` |
 
-Paths are under `modules/Cosmos/` unless they start with `src/` or `tests/`.
+Paths are under `vendor/slpxxv/cosmos-framework/modules/Cosmos/`; those starting with `src/` are under `vendor/slpxxv/cosmos-framework/`. Copy from there, never edit `vendor/`.
 
 ## Done means
 
-1. A test in `modules/Cosmos/<Name>/Tests` covering the behaviour, including the denied case for admin routes.
+1. A test in `modules/<Vendor>/<Name>/Tests` covering the behaviour, including the denied case for admin routes.
 2. New migration file, never an edited one.
 3. `composer check` passes.
-4. `README.md` for a new extension point.
+4. `docs/` for a new extension point.

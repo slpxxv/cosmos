@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vite';
-import cosmos from './resources/vite/cosmos.js';
+import cosmos from './vendor/slpxxv/cosmos-framework/resources/vite/cosmos.js';
 
 export default defineConfig({
     plugins: [

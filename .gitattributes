@@ -7,4 +7,6 @@
 *.php diff=php
 
 /.github export-ignore
+/.claude export-ignore
+/composer.lock export-ignore
 .styleci.yml export-ignore
