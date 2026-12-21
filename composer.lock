@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "523613f33e77194c3d2f0b5e4144fd21",
+    "content-hash": "0207109a11afe197bbfd3b8c2a20c751",
     "packages": [
         {
             "name": "brick/math",
@@ -3340,16 +3340,16 @@
         },
         {
             "name": "slpxxv/cosmos-framework",
-            "version": "dev-main",
+            "version": "v0.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/slpxxv/cosmos-framework.git",
-                "reference": "5c7f4c49e35ce6f30119c924834a5622a97d7106"
+                "url": "git@github.com:slpxxv/cosmos-framework.git",
+                "reference": "942b1922f4bdac834e8c776225c87ad3328a6164"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/slpxxv/cosmos-framework/zipball/5c7f4c49e35ce6f30119c924834a5622a97d7106",
-                "reference": "5c7f4c49e35ce6f30119c924834a5622a97d7106",
+                "url": "https://api.github.com/repos/slpxxv/cosmos-framework/zipball/942b1922f4bdac834e8c776225c87ad3328a6164",
+                "reference": "942b1922f4bdac834e8c776225c87ad3328a6164",
                 "shasum": ""
             },
             "require": {
@@ -3366,11 +3366,10 @@
                 "orchestra/testbench": "^11.0",
                 "phpunit/phpunit": "^12.5.12"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "1.x-dev"
+                    "dev-main": "0.x-dev"
                 }
             },
             "autoload": {
@@ -3405,17 +3404,7 @@
                 "laravel",
                 "modular"
             ],
-            "support": {
-                "source": "https://github.com/slpxxv/cosmos-framework/tree/main",
-                "issues": "https://github.com/slpxxv/cosmos-framework/issues"
-            },
-            "funding": [
-                {
-                    "type": "github",
-                    "url": "https://github.com/slpxxv"
-                }
-            ],
-            "time": "2026-12-21T11:39:28+00:00"
+            "time": "2026-12-21T11:51:57+00:00"
         },
         {
             "name": "symfony/clock",
@@ -8377,9 +8366,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "slpxxv/cosmos-framework": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
