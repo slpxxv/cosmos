@@ -42,7 +42,8 @@ Packages installed separately:
 | `slpxxv/cosmos-customer` | customers, groups, storefront login and password reset, segments for the full page cache |
 
 ```bash
-composer config repositories.cosmos-cms vcs git@github.com:slpxxv/cosmos-cms.git
-composer require slpxxv/cosmos-cms:dev-main --prefer-source   # private repository: fetched over SSH
+composer require slpxxv/cosmos-cms
 php artisan cosmos:upgrade && npm run build
 ```
+
+`slpxxv/cosmos-customer` is a private repository and is not published on Packagist.
