@@ -26,17 +26,6 @@ npm run build                               # after .tsx changes; then restart p
 
 ## Finding your way
 
-A code graph lives in `graphify-out/` (not committed). For "how does X connect to Y" or "what uses X":
-
-```bash
-graphify query "how is the full page cache invalidated"
-graphify explain "CacheManager"
-graphify path "UrlRewriter" "CachePage"
-graphify update .        # after code changes; local, no tokens. Creates the graph when missing
-```
-
-The graph covers PHP and TypeScript symbols, not the arrays in `etc/*.php`, layout JSON or Blade templates: search those with `grep`.
-
 | Path | Content |
 |---|---|
 | `app/`, `routes/`, `config/` | the Laravel application itself |
@@ -45,11 +34,6 @@ The graph covers PHP and TypeScript symbols, not the arrays in `etc/*.php`, layo
 | `vendor/slpxxv/cosmos-framework/` | the core: `src/Framework`, `modules/Cosmos`, `themes`, `resources` |
 
 Never edit `vendor/`. A change to the core is made in the `slpxxv/cosmos-framework` repository (locally `../cosmos-framework`). Packages live in their own repositories: `slpxxv/cosmos-customer` (customers), `slpxxv/cosmos-cms` (pages and blocks).
-
-## Skills
-
-- `extend-cosmos`: add a module, admin screen, setting, e-mail, scheduled task, cached page…
-- `release`: publish a version.
 
 ## Where things go
 
