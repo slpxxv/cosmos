@@ -3340,31 +3340,38 @@
         },
         {
             "name": "slpxxv/cosmos-framework",
-            "version": "v0.1.0",
+            "version": "v0.1.1",
             "source": {
                 "type": "git",
-                "url": "git@github.com:slpxxv/cosmos-framework.git",
-                "reference": "942b1922f4bdac834e8c776225c87ad3328a6164"
+                "url": "https://github.com/slpxxv/cosmos-framework.git",
+                "reference": "e00aa06df2bbf0feed735dab761e93d402dbacab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/slpxxv/cosmos-framework/zipball/942b1922f4bdac834e8c776225c87ad3328a6164",
-                "reference": "942b1922f4bdac834e8c776225c87ad3328a6164",
+                "url": "https://api.github.com/repos/slpxxv/cosmos-framework/zipball/e00aa06df2bbf0feed735dab761e93d402dbacab",
+                "reference": "e00aa06df2bbf0feed735dab761e93d402dbacab",
                 "shasum": ""
             },
             "require": {
                 "composer-runtime-api": "^2.2",
+                "ext-intl": "*",
                 "ext-json": "*",
                 "inertiajs/inertia-laravel": "^3.0",
                 "laravel/framework": "^13.45",
                 "php": "^8.4"
             },
             "require-dev": {
+                "driftingly/rector-laravel": "^2.7",
                 "fakerphp/faker": "^1.23",
-                "laravel/pint": "^1.27",
+                "larastan/larastan": "^3.16",
+                "laravel/pint": "^1.33",
                 "mockery/mockery": "^1.6",
                 "orchestra/testbench": "^11.0",
-                "phpunit/phpunit": "^12.5.12"
+                "phpunit/phpunit": "^12.5.12",
+                "rector/rector": "^2.9"
+            },
+            "suggest": {
+                "ext-gd": "Resizes uploaded images."
             },
             "type": "library",
             "extra": {
@@ -3379,16 +3386,31 @@
             },
             "autoload-dev": {
                 "psr-4": {
+                    "Acme\\GridExt\\": "tests/Fixtures/grid/Acme/GridExt/",
+                    "Acme\\Notes\\": "tests/Fixtures/url/Acme/Notes/",
+                    "Acme\\Wholesale\\": "tests/Fixtures/segment/Acme/Wholesale/",
+                    "Cosmos\\": "modules/Cosmos/",
                     "Tests\\": "tests/"
                 }
             },
             "scripts": {
+                "analyse": [
+                    "phpstan analyse --memory-limit=1G"
+                ],
                 "check": [
                     "@lint",
+                    "@refactor:check",
+                    "@analyse",
                     "@test"
                 ],
                 "lint": [
-                    "pint --test"
+                    "pint --test --blade"
+                ],
+                "refactor": [
+                    "rector process"
+                ],
+                "refactor:check": [
+                    "rector process --dry-run"
                 ],
                 "test": [
                     "phpunit"
@@ -3404,7 +3426,17 @@
                 "laravel",
                 "modular"
             ],
-            "time": "2026-12-21T11:51:57+00:00"
+            "support": {
+                "source": "https://github.com/slpxxv/cosmos-framework/tree/v0.1.1",
+                "issues": "https://github.com/slpxxv/cosmos-framework/issues"
+            },
+            "funding": [
+                {
+                    "type": "github",
+                    "url": "https://github.com/slpxxv"
+                }
+            ],
+            "time": "2026-12-26T08:34:49+00:00"
         },
         {
             "name": "symfony/clock",
