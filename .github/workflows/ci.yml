@@ -1,0 +1,95 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    php:
+        name: PHP
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: '8.4'
+                  extensions: gd, intl, pdo_sqlite
+                  coverage: none
+
+            - name: Install Composer packages
+              uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+            - name: Validate composer.json
+              run: composer validate --strict
+
+            - name: Composer audit
+              if: ${{ !cancelled() }}
+              run: composer audit
+
+            - name: Pint
+              if: ${{ !cancelled() }}
+              run: composer lint
+
+            - name: PHPUnit
+              if: ${{ !cancelled() }}
+              run: composer test
+
+            - name: Install the application
+              if: ${{ !cancelled() }}
+              run: |
+                  cp .env.example .env
+                  php artisan key:generate
+                  php artisan cosmos:install --no-interaction
+                  php artisan optimize
+
+    frontend:
+        name: Frontend
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: '8.4'
+                  coverage: none
+
+            # Vite reads the React runtime from vendor/
+            - name: Install Composer packages
+              uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+            - name: Setup Node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install npm packages
+              run: npm ci
+
+            - name: npm audit
+              if: ${{ !cancelled() }}
+              run: npm audit --audit-level=high
+
+            - name: Build client and SSR
+              if: ${{ !cancelled() }}
+              run: npm run build
