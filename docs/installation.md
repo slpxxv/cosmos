@@ -36,6 +36,8 @@ The core is a Composer dependency, so a newer version never touches your files. 
 
 ## Performance
 
+Keep the cache out of the database: see [Cache Store](cache.md#cache-store).
+
 The web server must compress responses and set a long `Cache-Control` for `/build/` and `/static/`:
 
 ```nginx

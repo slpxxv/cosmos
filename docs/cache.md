@@ -12,6 +12,16 @@ php artisan cosmos:cache:toggle off layout     # handy when working on layouts
 
 After changing `etc/*.php` or layout files, flush the cache (`structure`, `layout`) or disable these types locally.
 
+## Cache Store
+
+A new project uses `CACHE_STORE=file`. Every request reads the cache several times, and a cached page checks each of its tags, so with `database` even a hit costs a series of queries.
+
+- One server: `file`. The web server, the queue worker and the scheduler must see the same `storage/framework/cache` and be able to write to it: run `artisan` as the user of the web server.
+- Several servers or containers: `redis`, or one shared store. With `file` on a disk of its own, each would keep its own copy and miss the flushes of the others. In containers, keep `storage/framework/cache` on a shared volume.
+- `database` also works across servers and needs nothing else, at the price above.
+
+An existing project keeps the store set in its `.env`.
+
 ## Full Page Cache and Segmentation
 
 ```php
