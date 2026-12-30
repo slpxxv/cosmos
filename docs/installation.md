@@ -29,12 +29,14 @@ composer update slpxxv/cosmos-framework                 # locally: get a newer c
 composer install --no-dev --optimize-autoloader        # on the server
 npm ci && npm run build                                # React only
 php artisan cosmos:upgrade      # migrations, cache, static files
-php artisan optimize
+php artisan optimize          # configuration, routes, views and module manifests
 ```
 
 The core is a Composer dependency, so a newer version never touches your files. Keep your own code in `modules/<Vendor>/` and `themes/<area>/<Vendor>/`, and change core behaviour with a module (layouts, `etc/di.php`, events) or a theme – updates then cause no conflicts.
 
 ## Performance
+
+Keep the cache out of the database: see [Cache Store](cache.md#cache-store).
 
 The web server must compress responses and set a long `Cache-Control` for `/build/` and `/static/`:
 
